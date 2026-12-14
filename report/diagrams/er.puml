@@ -1,0 +1,48 @@
+@startuml er
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName DejaVu Sans
+skinparam linetype ortho
+hide circle
+
+entity "stations" as stations {
+  * id : INTEGER <<PK>>
+  --
+  name : TEXT
+  address : TEXT
+  connector : TEXT
+  maxPowerKw : REAL
+  pricePerKwh : REAL
+  status : TEXT
+  availablePorts : INTEGER
+  latitude : REAL
+  longitude : REAL
+}
+
+entity "ports" as ports {
+  * id : INTEGER <<PK>>
+  --
+  * stationId : INTEGER <<FK>>
+  name : TEXT
+  connector : TEXT
+  maxPowerKw : REAL
+  status : TEXT
+}
+
+entity "sessions" as sessions {
+  * id : INTEGER <<PK>>
+  --
+  * stationId : INTEGER <<FK>>
+  portId : INTEGER
+  startedAt : INTEGER
+  startSoc : INTEGER
+  targetSoc : INTEGER
+  batteryKwh : REAL
+  energyKwh : REAL
+  costUah : REAL
+  state : TEXT
+}
+
+stations ||--o{ ports
+stations ||--o{ sessions
+@enduml

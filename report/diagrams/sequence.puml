@@ -1,0 +1,61 @@
+@startuml sequence
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName DejaVu Sans
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor Користувач
+participant "Екран" as Screen
+participant "ViewModel" as VM
+participant "Repository" as Repo
+participant "CatalogClient" as Cat
+participant "Сторонній API" as Net
+database "Room" as Room
+
+Користувач -> Screen : Оновити каталог
+activate Screen
+Screen -> VM : refreshCatalog()
+activate VM
+VM -> Repo : refreshCatalog()
+activate Repo
+Repo -> Cat : load()
+activate Cat
+Cat -> Net : GET /v3/poi/ або POST /api/interpreter
+activate Net
+Net --> Cat : JSON станцій
+deactivate Net
+Cat --> Repo : List<RemoteStation>
+deactivate Cat
+Repo -> Room : names()
+activate Room
+Room --> Repo : уже збережені назви
+deactivate Room
+Repo -> Repo : CatalogMerge.missing()
+Repo -> Room : insert нових станцій і портів
+activate Room
+Room --> Repo : ok
+deactivate Room
+Repo --> VM : кількість доданих
+deactivate Repo
+VM --> Screen : текст для Snackbar
+deactivate VM
+Screen --> Користувач : «Додано станцій: N»
+deactivate Screen
+
+Користувач -> Screen : Почати на вільному порту
+activate Screen
+Screen -> VM : startCharge(port)
+activate VM
+VM -> Repo : startSession()
+activate Repo
+Repo -> Room : транзакція:\nсесія ACTIVE, порт CHARGING
+activate Room
+Room --> Repo : id сесії
+deactivate Room
+Repo --> VM : id
+deactivate Repo
+VM --> Screen : сесія на екрані
+deactivate VM
+deactivate Screen
+@enduml

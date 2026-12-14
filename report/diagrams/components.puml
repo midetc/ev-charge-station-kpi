@@ -1,0 +1,37 @@
+@startuml components
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName DejaVu Sans
+skinparam componentStyle rectangle
+skinparam padding 10
+skinparam nodesep 24
+skinparam ranksep 28
+
+package "Застосунок Android" {
+  [Екрани Compose] as UI
+  [EvViewModel] as VM
+  [StationRepository] as Repo
+  database "Room" as Room
+  [CatalogClient\nRetrofit] as Cat
+}
+
+package "Сервер Ktor, порт 8080" {
+  [Маршрути /api] as Http
+  [CatalogClient\nRetrofit] as Cat2
+  database "SQLite" as Sql
+}
+
+cloud "Open Charge Map" as OCM
+cloud "OpenStreetMap\nOverpass" as OSM
+
+UI -down-> VM
+VM -down-> Repo
+Repo -down-> Room
+Repo -down-> Cat
+Http -down-> Sql
+Http -down-> Cat2
+Cat -down-> OCM : є ключ
+Cat -down-> OSM : немає ключа
+Cat2 -down-> OCM : є ключ
+Cat2 -down-> OSM : немає ключа
+@enduml

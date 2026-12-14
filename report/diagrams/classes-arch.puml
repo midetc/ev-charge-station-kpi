@@ -1,0 +1,63 @@
+@startuml classes_arch
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName DejaVu Sans
+skinparam classAttributeIconSize 0
+skinparam classFontSize 14
+skinparam classAttributeFontSize 12
+skinparam nodesep 28
+skinparam ranksep 26
+hide circle
+hide empty members
+
+class EvViewModel {
+  repository : StationRepository
+  refreshCatalog()
+  startCharge()
+  stopCharge()
+}
+class ChargeMath {
+  advance()
+  soc()
+  currentAmps()
+}
+class StationRepository {
+  catalog : CatalogSource
+  refreshCatalog() : Int
+  startSession()
+  finishSession()
+}
+class AppDatabase {
+  stationDao()
+  portDao()
+  sessionDao()
+}
+class PortRollup {
+  status(ports)
+  freeCount(ports)
+}
+class CatalogMerge {
+  missing(local, remote)
+}
+interface CatalogSource {
+  name : String
+  load() : List
+}
+class CatalogClient
+class OcmMapper {
+  map(json) : List
+}
+class OverpassMapper {
+  map(json) : List
+}
+
+EvViewModel -down-> StationRepository : використовує
+EvViewModel -right-> ChargeMath : рахує крок
+StationRepository -down-> AppDatabase : зберігає
+StationRepository -down-> CatalogSource : читає
+StationRepository -right-> PortRollup : зводить статус
+StationRepository -left-> CatalogMerge : відсікає дублі
+CatalogClient -up-|> CatalogSource
+CatalogClient -down-> OcmMapper : розбирає
+CatalogClient -down-> OverpassMapper : розбирає
+@enduml

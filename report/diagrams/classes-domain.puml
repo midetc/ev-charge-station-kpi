@@ -1,0 +1,44 @@
+@startuml classes_domain
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName DejaVu Sans
+skinparam classAttributeIconSize 0
+skinparam classFontSize 14
+skinparam classAttributeFontSize 12
+skinparam nodesep 50
+skinparam ranksep 40
+hide circle
+
+class ChargingStation {
+  id
+  name
+  address
+  pricePerKwh
+  status
+  latitude
+  longitude
+}
+class ChargePort {
+  id
+  stationId
+  name
+  connector
+  maxPowerKw
+  status
+}
+class ChargingSession {
+  id
+  stationId
+  portId
+  startSoc
+  targetSoc
+  batteryKwh
+  energyKwh
+  costUah
+  state
+}
+
+ChargingStation "1" --> "0..*" ChargePort : має
+ChargingStation "1" --> "0..*" ChargingSession : має
+ChargePort "1" --> "0..*" ChargingSession : обслуговує
+@enduml

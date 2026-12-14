@@ -1,0 +1,41 @@
+@startuml server_sequence
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName DejaVu Sans
+skinparam sequenceMessageAlign center
+
+actor Користувач
+participant "Ktor\n:8080" as Ktor
+participant "CatalogClient" as Cat
+participant "Сторонній API" as Net
+database "SQLite" as Db
+
+Користувач -> Ktor : POST /api/stations/refresh
+activate Ktor
+Ktor -> Cat : load()
+activate Cat
+Cat -> Net : запит каталогу
+activate Net
+Net --> Cat : JSON
+deactivate Net
+Cat --> Ktor : список станцій
+deactivate Cat
+Ktor -> Db : BEGIN
+activate Db
+Ktor -> Db : DELETE ports, stations
+Ktor -> Db : INSERT станції і порти
+Ktor -> Db : COMMIT
+Db --> Ktor : stored
+deactivate Db
+Ktor --> Користувач : source, received, stored
+deactivate Ktor
+
+Користувач -> Ktor : GET /api/stations
+activate Ktor
+Ktor -> Db : SELECT stations, ports
+activate Db
+Db --> Ktor : рядки
+deactivate Db
+Ktor --> Користувач : JSON знімку
+deactivate Ktor
+@enduml

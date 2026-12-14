@@ -1,0 +1,8 @@
+# Цей приклад можна комітити. Справжній local.properties у git не входить.
+# Android Studio сама дописує sdk.dir.
+#
+# Ключ Open Charge Map береться тут і потрапляє лише в BuildConfig під час збірки.
+# Отримати ключ: https://openchargemap.org/site/develop/api
+# Якщо рядок порожній, застосунок читає каталог з OpenStreetMap (Overpass) і ключ не потрібен.
+sdk.dir=/шлях/до/Android/sdk
+OCM_API_KEY=
